@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 
 import { BUTTON } from "../../components/button-styles";
 import { Icon, type IconName } from "../../components/icons";
+import { leapName, periodLine } from "../../components/LeapCard";
 import { MilestoneTile } from "../../components/MilestoneTile";
 import { CoverArt } from "../../components/Motifs";
 import { Card, NoChild, NoDatabase } from "../../components/ui";
@@ -34,6 +35,7 @@ import { type GrowthReading, readGrowth } from "../../lib/growth-assessment";
 import { type ChartPoint, chartPoints, INDICATORS } from "../../lib/growth-chart";
 import type { Locale, MessageKey, Translate } from "../../lib/i18n/messages";
 import { getI18n } from "../../lib/i18n/server";
+import { currentLeap, nextLeap } from "../../lib/leap-weeks";
 import { lifePathNumber } from "../../lib/numerology";
 import { MEANINGS } from "../../lib/numerology-content";
 import {
@@ -279,6 +281,26 @@ export default async function ChildPage({ searchParams }: Props) {
               {t("today.seeVaccines")}
               <Icon name="chevronRight" size={18} />
             </Link>
+          </AboutSection>
+          <AboutSection title={t("leaps.title")}>
+            <LeapLine
+              dueDate={child.dueDate}
+              name={child.name}
+              today={today}
+              t={t}
+              locale={locale}
+            />
+            {child.dueDate ? (
+              <Link href={`/leaps?${q}`} className={BUTTON.text}>
+                {t("leaps.seeAll")}
+                <Icon name="chevronRight" size={18} />
+              </Link>
+            ) : (
+              <Link href={`/child/edit?${q}`} className={`${BUTTON.text} editor-only`}>
+                {t("leaps.addDueDate")}
+                <Icon name="chevronRight" size={18} />
+              </Link>
+            )}
           </AboutSection>
           <AboutSection title={t("today.funLabel")}>
             <FunLine birthDate={child.birthDate} t={t} locale={locale} />
@@ -669,6 +691,44 @@ function Post({
         </div>
       </div>
     </Card>
+  );
+}
+
+/** Where the child is in the leap weeks: the one going on, the next one, or none left. */
+function LeapLine({
+  dueDate,
+  name,
+  today,
+  t,
+  locale,
+}: {
+  dueDate: string | null;
+  name: string;
+  today: string;
+  t: Translate;
+  locale: Locale;
+}) {
+  if (!dueDate) return <p className="body-medium">{t("leaps.noDueDate", { name })}</p>;
+  const now = currentLeap(dueDate, today);
+  if (now)
+    return (
+      <p className="body-medium">
+        {t("leaps.now", { name, n: now.n, leap: leapName(now.n, t) })}.{" "}
+        {periodLine(now, today, t, locale)}
+      </p>
+    );
+  const next = nextLeap(dueDate, today);
+  return (
+    <p className="body-medium">
+      {next
+        ? t("leaps.next", {
+            n: next.n,
+            leap: leapName(next.n, t),
+            start: formatDate(next.start, locale),
+            end: formatDate(next.end, locale),
+          })
+        : t("leaps.allDone", { name })}
+    </p>
   );
 }
 

@@ -100,6 +100,10 @@ const childV4 = childV3.extend({
   milestones: z.array(milestoneSchema).max(2_000),
 });
 
+const childV5 = childV4.extend({
+  dueDate: isoDate.nullable(),
+});
+
 const header = {
   format: z.literal("notch-backup"),
   exportedAt: z.iso.datetime({ offset: true }),
@@ -119,7 +123,7 @@ const oneRowPerDose = (c: z.infer<typeof childV1>) =>
  * Ids are left out: a restore creates fresh rows.
  *
  * Version 2 adds the health log, version 3 the birth-certificate and English names, version 4
- * the milestones. Older
+ * the milestones, version 5 the due date. Older
  * files still restore: their children come back without what their version did not hold.
  */
 export const backupSchema = z
@@ -144,16 +148,22 @@ export const backupSchema = z
       version: z.literal(4),
       children: z.array(childV4.refine(oneRowPerDose).refine(entriesExist)).max(20),
     }),
+    z.object({
+      ...header,
+      version: z.literal(5),
+      children: z.array(childV5.refine(oneRowPerDose).refine(entriesExist)).max(20),
+    }),
   ])
   .transform((b): Backup => ({
     ...b,
-    version: 4,
+    version: 5,
     children: b.children.map((c) => ({
       healthEntries: [],
       temperatures: [],
       fullName: null,
       englishName: null,
       milestones: [],
+      dueDate: null,
       ...c,
     })),
   }));
@@ -161,9 +171,9 @@ export const backupSchema = z
 /** A backup in the current version, as written by `exportBackup`. */
 export interface Backup {
   readonly format: "notch-backup";
-  readonly version: 4;
+  readonly version: 5;
   readonly exportedAt: string;
-  readonly children: z.infer<typeof childV4>[];
+  readonly children: z.infer<typeof childV5>[];
 }
 
 export interface RestoreResult {
@@ -238,7 +248,7 @@ export async function exportBackup(db: Db, familyId: string, now = new Date()): 
 
   return {
     format: "notch-backup",
-    version: 4,
+    version: 5,
     exportedAt: now.toISOString(),
     children: children.map((c) => {
       const own = entries.filter((e) => e.childId === c.id);
@@ -250,6 +260,7 @@ export async function exportBackup(db: Db, familyId: string, now = new Date()): 
         sex: c.sex,
         birthDate: c.birthDate,
         birthTime: c.birthTime,
+        dueDate: c.dueDate,
         measurements: measurements
           .filter((m) => m.childId === c.id)
           .map((m) => ({
@@ -340,6 +351,7 @@ export async function restoreBackup(
           sex: c.sex,
           birthDate: c.birthDate,
           birthTime: c.birthTime,
+          dueDate: c.dueDate,
         })
         .returning({ id: child.id });
       /* v8 ignore next -- @preserve: a write that returns no row */

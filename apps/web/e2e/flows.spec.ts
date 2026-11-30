@@ -508,3 +508,69 @@ test("an owner adds a relative as a viewer, allows editing, then removes them", 
   expect(await sentTo(relative)).toBe(sent);
   await context.close();
 });
+
+test("a due date shows the leap weeks on Today, on their page and on the child's page", async ({
+  page,
+}) => {
+  const vietnamDay = (offsetDays: number) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(
+      new Date(Date.now() + offsetDays * 86_400_000),
+    );
+  await page.goto("/leaps");
+  await expect(page.getByText("Thêm ngày dự sinh trong hồ sơ của Mây")).toBeVisible();
+
+  // Born and due 36 weeks ago: inside the sixth leap (weeks 33 to 38).
+  const born = vietnamDay(-36 * 7);
+  await page.getByRole("link", { name: "Thêm ngày dự sinh" }).click();
+  await expect(page).toHaveURL(/\/child\/edit\?child=/);
+  const birthDate = page.getByLabel("Ngày sinh", { exact: true });
+  const original = await birthDate.inputValue();
+  await birthDate.fill(born);
+  const dueDate = page.getByLabel("Ngày dự sinh (không bắt buộc)");
+  await dueDate.fill(vietnamDay(-36 * 7 + 200));
+  await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
+  await expect(
+    page.getByText("Ngày dự sinh phải từ 4 tuần trước tới 20 tuần sau ngày sinh."),
+  ).toBeVisible();
+  await dueDate.fill(born);
+  await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Mây đang trong giai đoạn 6: Phân loại" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Xem lịch 10 giai đoạn" }).click();
+  await expect(page).toHaveURL(/\/leaps\?child=/);
+  await expect(page.getByText("hôm nay là tuần thứ 36")).toBeVisible();
+  const leaps = page.getByRole("list", { name: "Tuần khủng hoảng" });
+  await expect(leaps.getByRole("listitem")).toHaveCount(10);
+  const current = leaps.locator("[aria-current=step]");
+  await expect(current).toContainText("6 · Phân loại");
+  await expect(current).toContainText("Đang diễn ra");
+
+  await page.goto("/child?tab=about");
+  await expect(page.getByText("Mây đang trong giai đoạn 6: Phân loại.")).toBeVisible();
+
+  // In the week before a period, Today says it is coming: the sixth starts 33.5 weeks (234.5
+  // days, rounded to 235) after the due date, so a due date 232 days ago puts it 3 days away.
+  await page.goto("/child/edit");
+  await page.getByLabel("Ngày sinh", { exact: true }).fill(vietnamDay(-232));
+  await page.getByLabel("Ngày dự sinh (không bắt buộc)").fill(vietnamDay(-232));
+  await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Sắp tới: giai đoạn 6 · Phân loại" }),
+  ).toBeVisible();
+  await expect(page.getByText(/còn 3 ngày/)).toBeVisible();
+
+  // Back to the demo child's birth date, without a due date, for the other tests.
+  await page.goto("/child/edit");
+  await page.getByLabel("Ngày sinh", { exact: true }).fill(original);
+  await page.getByLabel("Ngày dự sinh (không bắt buộc)").fill("");
+  await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await page.goto("/");
+  await expect(page.getByText("Tuần khủng hoảng")).toHaveCount(0);
+});

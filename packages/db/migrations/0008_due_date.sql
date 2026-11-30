@@ -1,0 +1,1 @@
+ALTER TABLE "child" ADD COLUMN "due_date" date;

@@ -13,9 +13,9 @@ export interface BackupSummary {
 }
 
 /** What each backup version added; a file of an older version restores without it. */
-export type BackupPart = "health" | "names" | "milestones";
+export type BackupPart = "health" | "names" | "milestones" | "dueDate";
 
-const ADDED_IN: Record<BackupPart, number> = { health: 2, names: 3, milestones: 4 };
+const ADDED_IN: Record<BackupPart, number> = { health: 2, names: 3, milestones: 4, dueDate: 5 };
 
 type Lists = "measurements" | "vaccinations" | "appointments" | "healthEntries" | "temperatures";
 type ChildLists = Partial<Record<Lists | "milestones", unknown>>;

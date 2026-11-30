@@ -233,6 +233,7 @@ describe("parseChildProfileForm", () => {
         sex: "female",
         birthDate: "2030-01-02",
         birthTime: null,
+        dueDate: null,
       },
     });
     const full = parseChildProfileForm(
@@ -258,6 +259,25 @@ describe("parseChildProfileForm", () => {
       "name",
     ]);
     expect(parsed.state.values?.birthTime).toBe("25:00");
+  });
+
+  it("takes a due date from four weeks before to twenty weeks after the birth", () => {
+    const due = (dueDate: string) => parseChildProfileForm(form({ ...base, dueDate }), ctx);
+    expect(due("2030-01-20")).toMatchObject({ ok: true, input: { dueDate: "2030-01-20" } });
+    expect(due("2029-12-05")).toMatchObject({ ok: true, input: { dueDate: "2029-12-05" } });
+    expect(due("2030-05-22")).toMatchObject({ ok: true, input: { dueDate: "2030-05-22" } });
+    for (const wrong of ["2029-12-04", "2030-05-23", "22/03/2030"]) {
+      const parsed = due(wrong);
+      expect(parsed.ok, wrong).toBe(false);
+      if (!parsed.ok) expect(parsed.state.errors?.dueDate).toBeDefined();
+    }
+    // A bad birth date is reported on its own; the due date is not checked against it.
+    const noBirth = parseChildProfileForm(
+      form({ ...base, birthDate: "", dueDate: "2030-01-20" }),
+      ctx,
+    );
+    expect(noBirth.ok).toBe(false);
+    if (!noBirth.ok) expect(noBirth.state.errors?.dueDate).toBeUndefined();
   });
 });
 

@@ -16,6 +16,7 @@ const pages = [
   "/health",
   "/health/new",
   "/health/temperature/new",
+  "/leaps",
 ];
 
 for (const path of pages) {

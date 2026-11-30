@@ -10,6 +10,7 @@ import Link from "next/link";
 
 import { AppointmentBadge } from "../components/AppointmentBadge";
 import { FollowUpCard } from "../components/FollowUpCard";
+import { LeapCard } from "../components/LeapCard";
 import { GrowthReadingView } from "../components/GrowthReading";
 import { BUTTON } from "../components/button-styles";
 import { type CardMotifProps, MotifMark } from "../components/Motifs";
@@ -33,6 +34,7 @@ import {
   temperatureLevelLabel,
   vietnamDateTime,
 } from "../lib/health-view";
+import { comingLeap, currentLeap } from "../lib/leap-weeks";
 import { vaccineFollowUp } from "../lib/vaccine-follow-up";
 import { buildVaccinationView, dueLabel, productDiseases, productName } from "../lib/vaccines-view";
 
@@ -69,6 +71,10 @@ export default async function TodayPage({ searchParams }: Props) {
   const today = todayInVietnam();
   const health = healthOverview(healthEntries, temperatures, today);
   const followUp = vaccineFollowUp(doses, temperatures, today);
+  // A reference card, only while a leap is going on or in the week before the next one.
+  const leap = child.dueDate
+    ? (currentLeap(child.dueDate, today) ?? comingLeap(child.dueDate, today))
+    : undefined;
   // Shown only while something is going on or a reading is recent, so Today stays calm.
   const recentReading = health.recent[0];
   const recentAdvice =
@@ -289,6 +295,18 @@ export default async function TodayPage({ searchParams }: Props) {
               <Icon name="chevronRight" size={18} />
             </Link>
           </Card>
+        )}
+
+        {leap && (
+          <LeapCard
+            leap={leap}
+            childName={child.name}
+            childId={child.id}
+            today={today}
+            t={t}
+            locale={locale}
+            className="md:col-span-3"
+          />
         )}
 
         {/* Just for fun, apart from the health cards: a thin row at the end, never in the PDF. */}
