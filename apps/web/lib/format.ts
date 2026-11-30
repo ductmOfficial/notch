@@ -17,6 +17,11 @@ function addMonths([y, m, d]: [number, number, number], months: number): number 
   return Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), Math.min(d, lastDay));
 }
 
+/** The date `months` whole months after `birthDate`, clamped like a calendar age: 2025-01-31 + 1 → 2025-02-28. */
+export function addMonthsTo(birthDate: string, months: number): string {
+  return new Date(addMonths(parts(birthDate), months)).toISOString().slice(0, 10);
+}
+
 const plural = (n: number, one: string, many: string) => `${String(n)} ${n === 1 ? one : many}`;
 
 /**

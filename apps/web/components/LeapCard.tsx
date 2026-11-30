@@ -17,6 +17,34 @@ export function periodLine(leap: ScheduledLeap, today: string, t: Translate, loc
   return days > 0 ? t("leaps.until", { ...dates, days }) : t("leaps.endsToday", dates);
 }
 
+/** How far into the period today is, between its first and last day. */
+function LeapProgress({
+  leap,
+  today,
+  locale,
+}: {
+  leap: ScheduledLeap;
+  today: string;
+  locale: Locale;
+}) {
+  const length = Math.max(1, daysBetween(leap.start, leap.end));
+  const done = Math.min(1, Math.max(0, daysBetween(leap.start, today) / length));
+  return (
+    <div aria-hidden="true" className="py-1">
+      <div className="h-2 overflow-hidden rounded-full bg-surface/60">
+        <div
+          className="h-full rounded-full bg-primary"
+          style={{ width: `${String(done * 100)}%` }}
+        />
+      </div>
+      <div className="body-small mt-1 flex justify-between tabular-nums">
+        <span>{formatDate(leap.start, locale)}</span>
+        <span>{formatDate(leap.end, locale)}</span>
+      </div>
+    </div>
+  );
+}
+
 /**
  * On Today, only while a leap is going on, or in the week before the next one: which one,
  * its dates and what parents may notice. A reference, never an assessment.
@@ -54,6 +82,7 @@ export function LeapCard({
           ? t("leaps.now", { name: childName, n: leap.n, leap: leapName(leap.n, t) })
           : t("leaps.coming", { n: leap.n, leap: leapName(leap.n, t) })}
       </h2>
+      {now && <LeapProgress leap={leap} today={today} locale={locale} />}
       <p className="body-medium">
         {now
           ? `${periodLine(leap, today, t, locale)} ${t("leaps.signs")}`

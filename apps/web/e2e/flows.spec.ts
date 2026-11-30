@@ -18,6 +18,15 @@ test("today shows the child, the next appointment and the latest measurements", 
   // Each measurement comes with its WHO reading and the normal range at the child's age.
   await expect(page.getByText(/^Bình thường ở .+ tuổi .+: .+ kg$/)).toBeVisible();
   await expect(page.getByText(/^Bình thường ở .+ tuổi .+: .+ cm$/)).toBeVisible();
+  // The countdown ring says the same in words; the percentile bar is a reference under the label.
+  await expect(page.getByRole("img", { name: /^Quá hạn \d+ ngày$/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Bách phân vị \d+ theo chuẩn WHO/ })).toHaveCount(2);
+  await expect(page.getByRole("navigation", { name: "Ghi nhanh" }).getByRole("link")).toHaveCount(
+    4,
+  );
+  await expect(page.getByText(/kg so với lần trước$/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "30 ngày tới" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Đã tiêm \d+ trong \d+ mũi/ })).toBeVisible();
 });
 
 test("quick add leads to the measurement form", async ({ page }) => {
@@ -386,6 +395,13 @@ test("a milestone is added from the child's page and shows on the timeline", asy
   // Filters keep one kind.
   await page.getByRole("link", { name: "Mũi tiêm", exact: true }).click();
   await expect(timeline.getByText("Chiếc răng đầu tiên")).toHaveCount(0);
+  // Today remembers the latest milestone.
+  await page.goto("/");
+  const memories = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Kỷ niệm" }) });
+  await expect(memories).toContainText("Cột mốc gần nhất · 15/01/2026");
+  await expect(memories).toContainText("Chiếc răng đầu tiên");
 });
 
 test("an illness and its temperatures go in the health log", async ({ page }) => {
@@ -540,6 +556,8 @@ test("a due date shows the leap weeks on Today, on their page and on the child's
   await expect(
     page.getByRole("heading", { name: "Mây đang trong giai đoạn 6: Phân loại" }),
   ).toBeVisible();
+  await expect(page.getByText("tuần 36 tính từ ngày dự sinh")).toBeVisible();
+  await expect(page.getByText("Hết giai đoạn 6 · Phân loại")).toBeVisible();
   await page.getByRole("link", { name: "Xem lịch 10 giai đoạn" }).click();
   await expect(page).toHaveURL(/\/leaps\?child=/);
   await expect(page.getByText("hôm nay là tuần thứ 36")).toBeVisible();
