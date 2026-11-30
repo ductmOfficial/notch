@@ -20,7 +20,7 @@ const isActive = (pathname: string, href: string) =>
 
 /**
  * Primary destinations as an M3 navigation rail (wide screens) or navigation bar (phones):
- * icon in a pill indicator, label below, filled icon for the current page.
+ * icon in a pill indicator, label below, a heavier icon for the current page.
  */
 export function NavLinks({ variant }: { variant: "rail" | "bar" }) {
   const pathname = usePathname();
@@ -41,7 +41,7 @@ export function NavLinks({ variant }: { variant: "rail" | "bar" }) {
                   variant === "rail" ? "w-14" : "w-16"
                 }`}
               >
-                <Icon name={link.icon} filled={active} />
+                <Icon name={link.icon} strong={active} />
               </span>
               {t(link.label)}
             </Link>
