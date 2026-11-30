@@ -13,6 +13,7 @@ const child = {
   sex: "female",
   birthDate: "2025-05-20",
   birthTime: null,
+  dueDate: null,
   createdAt: new Date("2025-05-20T00:00:00Z"),
 } satisfies Child;
 

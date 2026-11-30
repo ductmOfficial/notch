@@ -124,9 +124,19 @@ function result<T>(
 
 const HH_MM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+/** `date` moved by `days`, as an ISO date. */
+const shiftDate = (date: string, days: number): string =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * A due date is up to four weeks before the birth (a late baby) and up to twenty weeks after
+ * it (a very early one); anything else is a typing mistake.
+ */
+export const DUE_DATE_RANGE = { daysBeforeBirth: 28, daysAfterBirth: 140 } as const;
+
 /**
  * A child's profile as edited later: the family's name for the child (shown in the app), the
- * birth-certificate and English names, sex, date and time of birth. The child and the family
+ * birth-certificate and English names, sex, date and time of birth, and the due date. The child and the family
  * come from the page and the session, not from these fields.
  */
 export function parseChildProfileForm(
@@ -138,6 +148,17 @@ export function parseChildProfileForm(
   const fullName = text(form, "fullName");
   const englishName = text(form, "englishName");
   const birthTime = text(form, "birthTime");
+  const dueDate = text(form, "dueDate");
+  const birthDate = text(form, "birthDate");
+  const dueDateError = (): string | undefined => {
+    if (dueDate === "") return undefined;
+    if (!ISO_DATE.test(dueDate) || Number.isNaN(Date.parse(dueDate)))
+      return t("error.invalidDate", { field: t("field.dueDate") });
+    if (!ISO_DATE.test(birthDate)) return undefined;
+    const earliest = shiftDate(birthDate, -DUE_DATE_RANGE.daysBeforeBirth);
+    const latest = shiftDate(birthDate, DUE_DATE_RANGE.daysAfterBirth);
+    return dueDate < earliest || dueDate > latest ? t("error.dueDateRange") : undefined;
+  };
   const tooLong = (value: string, key: MessageKey) =>
     value.length > 100 ? t("error.tooLong", { field: t(key), max: 100 }) : undefined;
   return result(
@@ -150,6 +171,7 @@ export function parseChildProfileForm(
         birthTime === "" || HH_MM.test(birthTime)
           ? undefined
           : t("error.invalidTime", { field: t("field.birthTime") }),
+      dueDate: dueDateError(),
     },
     () => {
       if (!basics.ok) throw new Error("unreachable");
@@ -161,6 +183,7 @@ export function parseChildProfileForm(
         sex,
         birthDate,
         birthTime: birthTime || null,
+        dueDate: dueDate || null,
       };
     },
   );

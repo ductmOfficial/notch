@@ -40,6 +40,8 @@ export const childProfileSchema = z.object({
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
     .nullable()
     .default(null),
+  /** The due date, or none. */
+  dueDate: isoDate.nullable().default(null),
 });
 
 export type ChildProfile = z.input<typeof childProfileSchema>;

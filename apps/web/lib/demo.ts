@@ -14,6 +14,7 @@ import {
   listChildren,
   migrateDatabase,
   seedChild,
+  updateChild,
 } from "@notch/db";
 import { CATALOG } from "@notch/vaccines";
 import { cookies } from "next/headers";
@@ -89,6 +90,14 @@ async function buildDemo(): Promise<Demo> {
   }
   const seeded = await getChild(handle.db, childId);
   if (!seeded) throw new Error("The demo child was not seeded");
+  // A made-up due date a week after the birth, so the leap weeks have something to show.
+  await updateChild(handle.db, seeded.familyId, childId, {
+    name: demoChild.child.name,
+    sex: demoChild.child.sex as "female" | "male",
+    birthDate: born,
+    birthTime: demoChild.child.birthTime,
+    dueDate: dayBefore(born, -7),
+  });
   return { handle, familyId: seeded.familyId };
 }
 

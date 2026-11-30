@@ -165,6 +165,8 @@ export const child = pgTable(
     sex: text({ enum: ["male", "female"] }).notNull(),
     birthDate: date({ mode: "string" }).notNull(),
     birthTime: time(),
+    /** The due date, when the family enters it; development weeks count from it. */
+    dueDate: date({ mode: "string" }),
     createdAt: createdAt(),
   },
   (t) => [check("child_sex_check", sql`${t.sex} in ('male', 'female')`)],

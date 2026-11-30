@@ -15,6 +15,7 @@ Notch tracks a child's growth, vaccinations and health. This repo was created fr
 | P2    | Health log, post-vaccination follow-up, family sharing (PDF done in P1)     | ✅     |
 | P3    | PWA, demo mode, deployment                                                  | ✅     |
 | P4    | Sharing outside the family: a public read-only link to the child's page     | ✅     |
+| P5    | Leap weeks from the due date, as a reference                                | ✅     |
 
 ## Steps
 
@@ -67,6 +68,7 @@ Notch tracks a child's growth, vaccinations and health. This repo was created fr
 | 45  | About page and a read-only demo on an in-memory database                    | `feat/demo`                   | ✅     |
 | 46  | Architecture diagram; tests run with 90% coverage in CI                     | `chore/coverage-architecture` | ✅     |
 | 47  | Public share link to the child's page, for a week, a month or until revoked | `feat/share-link`             | ✅     |
+| 48  | Due date in the profile; leap weeks on Today, their page, the child's page  | `feat/leap-weeks`             | ✅     |
 
 Each step is a pull request with green checks (`Browser` from step 9), merged with rebase.
 
@@ -162,6 +164,7 @@ Each step is a pull request with green checks (`Browser` from step 9), merged wi
 | The service worker caches an offline page only                          | A child's health records stay off the device's caches; the offline page is fetched without a session, so even the cached copy names no one                                                               |
 | A share link shows the child's page, never the health log               | People without an account see the name, age, milestones, latest measurement and doses; the health log, the birth date and time and the other names stay with the family, whatever the link's age         |
 | Share links are stored as is, one per child                             | The family can copy the link again to send it to someone else; the token only opens what the database already holds. A new link replaces the old one, and an expired one stays listed to renew           |
+| Leap weeks as a reference, counted from the due date                    | Popular with parents but weakly supported by later studies: shown only with a due date, labelled as a reference, never as early or late, and kept off the shared page and the PDF                        |
 | The demo runs on an in-memory database, not on production               | Production only migrates and never seeds; an in-memory PGlite per server instance shows the fictional child without an account, cannot touch a family's records and forgets everything with the instance |
 
 ## Follow-ups

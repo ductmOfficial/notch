@@ -32,6 +32,7 @@ beforeAll(async () => {
     sex: "female",
     birthDate: "2030-01-01",
     birthTime: "08:40",
+    dueDate: "2030-01-10",
   });
   await addMeasurement(db, {
     childId: c.id,
@@ -107,7 +108,7 @@ describe("backup", () => {
     const backup = await exportBackup(db, familyId, new Date("2030-05-01T00:00:00Z"));
     expect(backup).toMatchObject({
       format: "notch-backup",
-      version: 4,
+      version: 5,
       exportedAt: "2030-05-01T00:00:00.000Z",
     });
     expect(backup.children.map((c) => c.name)).toEqual(["Test"]);
@@ -115,6 +116,7 @@ describe("backup", () => {
       fullName: "Nguyễn Thị Test",
       englishName: "Tess",
       birthTime: "08:40:00",
+      dueDate: "2030-01-10",
     });
     expect(backup.children[0]?.measurements[0]).toMatchObject({
       weightG: 4250,
@@ -194,7 +196,7 @@ describe("backup", () => {
     const bad = [
       null,
       { format: "something", version: 1, exportedAt: saved.exportedAt, children: [] },
-      { ...saved, version: 5 },
+      { ...saved, version: 6 },
       { ...saved, children: [{ ...saved.children[0], sex: "other" }] },
     ];
     for (const input of bad) {
@@ -231,8 +233,9 @@ describe("backup", () => {
     const v1 = {
       ...saved,
       version: 1,
-      children: saved.children.map(({ healthEntries, temperatures, ...c }) => {
+      children: saved.children.map(({ healthEntries, temperatures, dueDate, ...c }) => {
         expect(healthEntries.length + temperatures.length).toBeGreaterThan(0);
+        expect(dueDate).not.toBeNull();
         return c;
       }),
     };
@@ -244,7 +247,7 @@ describe("backup", () => {
       temperatures: 0,
     });
     const after = await exportBackup(db, familyId, new Date(0));
-    expect(after.version).toBe(4);
+    expect(after.version).toBe(5);
     expect(after.children[0]).toEqual({
       ...v1.children[0],
       healthEntries: [],
@@ -252,6 +255,7 @@ describe("backup", () => {
       fullName: null,
       englishName: null,
       milestones: [],
+      dueDate: null,
     });
     // A version 1 file replaces everything, so it holds no health log to bring back.
     await restoreBackup(db, familyId, saved);
@@ -291,6 +295,24 @@ describe("backup", () => {
     };
     await restoreBackup(db, familyId, JSON.parse(JSON.stringify(v3)));
     expect((await exportBackup(db, familyId, new Date(0))).children[0]?.milestones).toEqual([]);
+    await restoreBackup(db, familyId, saved);
+    expect(await exportBackup(db, familyId, new Date(0))).toEqual(saved);
+  });
+
+  it("still restores a version 4 file, written before the due date", async () => {
+    const saved = await exportBackup(db, familyId, new Date(0));
+    const v4 = {
+      ...saved,
+      version: 4,
+      children: saved.children.map(({ dueDate, ...c }) => {
+        expect(dueDate).toBe("2030-01-10");
+        return c;
+      }),
+    };
+    await restoreBackup(db, familyId, JSON.parse(JSON.stringify(v4)));
+    const after = await exportBackup(db, familyId, new Date(0));
+    expect(after.children[0]).toMatchObject({ name: "Test", dueDate: null });
+    expect(after.children[0]?.milestones).toEqual(saved.children[0]?.milestones);
     await restoreBackup(db, familyId, saved);
     expect(await exportBackup(db, familyId, new Date(0))).toEqual(saved);
   });

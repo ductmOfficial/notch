@@ -47,9 +47,10 @@ describe("summarizeBackup", () => {
 
 describe("missingParts", () => {
   it("names what each older version lacks", () => {
-    expect(missingParts(1)).toEqual(["health", "names", "milestones"]);
-    expect(missingParts(2)).toEqual(["names", "milestones"]);
-    expect(missingParts(3)).toEqual(["milestones"]);
-    expect(missingParts(4)).toEqual([]);
+    expect(missingParts(1)).toEqual(["health", "names", "milestones", "dueDate"]);
+    expect(missingParts(2)).toEqual(["names", "milestones", "dueDate"]);
+    expect(missingParts(3)).toEqual(["milestones", "dueDate"]);
+    expect(missingParts(4)).toEqual(["dueDate"]);
+    expect(missingParts(5)).toEqual([]);
   });
 });

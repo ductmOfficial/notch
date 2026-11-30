@@ -78,6 +78,13 @@ export function ChildProfileForm({ child, today }: { child: Child; today: string
           error={state.errors?.birthTime}
         />
       </div>
+      <DateField
+        label={t("form.dueDateOptional")}
+        name="dueDate"
+        defaultValue={v("dueDate", child.dueDate)}
+        hint={t("form.dueDateHint")}
+        error={state.errors?.dueDate}
+      />
       <SubmitButton>{t("page.saveChild")}</SubmitButton>
     </form>
   );

@@ -41,6 +41,8 @@ const ICONS = {
   stethoscope: "stethoscope",
   share: "share",
   openInNew: "open_in_new",
+  cloud: "cloud",
+  sunny: "sunny",
 };
 
 const root = dirname(

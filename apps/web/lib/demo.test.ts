@@ -8,6 +8,8 @@ describe("the demo database", () => {
     const { familyId, children } = await demoFamily();
     expect(familyId).toMatch(/^[0-9a-f-]{36}$/);
     expect(children.map((c) => c.name)).toEqual(["Mây"]);
+    // A made-up due date a week after the birth, for the leap weeks.
+    expect(children[0]).toMatchObject({ birthDate: "2025-05-20", dueDate: "2025-05-27" });
     const db = await getDemoDb();
     expect(await getDemoDb()).toBe(db);
     const childId = children[0]?.id ?? "";
