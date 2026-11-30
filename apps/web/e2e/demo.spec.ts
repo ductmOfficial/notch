@@ -20,6 +20,7 @@ test("the about page leads to a read-only demo of a fictional child", async ({ p
   await expect(page.locator("main h1")).toContainText("Mây được");
   // Read-only: no quick add, no add buttons, and forms explain why.
   await expect(page.getByRole("button", { name: "Thêm nhanh" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Ghi nhanh" })).toBeHidden();
   await page.goto("/health");
   await expect(page.getByText("Sốt nhẹ sau tiêm").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Ghi sức khoẻ" })).toBeHidden();

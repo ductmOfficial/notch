@@ -69,6 +69,7 @@ Notch tracks a child's growth, vaccinations and health. This repo was created fr
 | 46  | Architecture diagram; tests run with 90% coverage in CI                     | `chore/coverage-architecture` | ✅     |
 | 47  | Public share link to the child's page, for a week, a month or until revoked | `feat/share-link`             | ✅     |
 | 48  | Due date in the profile; leap weeks on Today, their page, the child's page  | `feat/leap-weeks`             | ✅     |
+| 49  | Today redesign: two columns, rings, next 30 days, reminders, memories       | `feat/today-redesign`         | ✅     |
 
 Each step is a pull request with green checks (`Browser` from step 9), merged with rebase.
 

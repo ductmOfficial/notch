@@ -43,6 +43,8 @@ const ICONS = {
   openInNew: "open_in_new",
   cloud: "cloud",
   sunny: "sunny",
+  fussy: "sentiment_dissatisfied",
+  calm: "sentiment_satisfied",
 };
 
 const root = dirname(
