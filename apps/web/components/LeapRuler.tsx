@@ -44,13 +44,13 @@ export function LeapRuler({ dueDate, today, t }: { dueDate: string; today: strin
         <ul className="body-small flex flex-wrap gap-x-4 gap-y-1 text-on-surface-variant">
           <li className="inline-flex items-center gap-1.5">
             <span className="inline-flex h-4 w-6 items-center justify-center rounded-full bg-primary text-on-primary">
-              <Icon name="cloud" size={12} />
+              <Icon name="fussy" size={12} />
             </span>
             {t("leaps.rulerFussy")}
           </li>
           <li className="inline-flex items-center gap-1.5">
             <span className="inline-flex h-4 w-6 items-center justify-center rounded-full bg-tertiary-container text-on-tertiary-container">
-              <Icon name="sunny" size={12} />
+              <Icon name="calm" size={12} />
             </span>
             {t("leaps.rulerCalm")}
           </li>
@@ -78,7 +78,7 @@ export function LeapRuler({ dueDate, today, t }: { dueDate: string; today: strin
                       className="label-small absolute inset-y-1 flex items-center justify-center gap-0.5 rounded-full bg-primary text-on-primary"
                       style={{ left: at(start, from), width: at(end, start) }}
                     >
-                      {end - start >= 1 && <Icon name="cloud" size={14} />}
+                      {end - start >= 1 && <Icon name="fussy" size={14} />}
                       {end - start >= 2 && l.n}
                     </div>
                   );
