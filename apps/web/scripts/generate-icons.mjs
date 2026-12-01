@@ -40,8 +40,6 @@ const ICONS = {
   stethoscope: "stethoscope",
   share: "share",
   openInNew: "external-link",
-  cloud: "cloud",
-  sunny: "sun",
   fussy: "mood-cry",
   calm: "mood-smile",
 };
