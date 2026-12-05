@@ -25,7 +25,7 @@ export const healthEntryInputSchema = z
   })
   // ISO dates compare as strings.
   .refine((e) => e.endedOn === null || e.endedOn >= e.startedOn, {
-    message: "The end date cannot be before the start date",
+    error: "The end date cannot be before the start date",
     path: ["endedOn"],
   });
 

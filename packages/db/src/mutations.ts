@@ -60,7 +60,7 @@ export const measurementInputSchema = z
     note: note.default(null),
   })
   .refine((m) => m.weightG !== null || m.lengthMm !== null || m.headMm !== null, {
-    message: "At least one of weight, length or head circumference is required",
+    error: "At least one of weight, length or head circumference is required",
   });
 
 export type MeasurementInput = z.input<typeof measurementInputSchema>;
